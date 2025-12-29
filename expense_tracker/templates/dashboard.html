@@ -1,0 +1,86 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card bg-primary text-white p-4 shadow">
+                <h4>Total Spending</h4>
+                <h2>₹{{ total }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-danger text-white p-4 shadow">
+                <h4>Highest Expense</h4>
+                <h2>₹{{ highest }}</h2>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card bg-info text-white p-4 shadow">
+                <h4>Category Count</h4>
+                <h2>{{ category_count }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <form action="/add" method="POST" class="card p-4 shadow mb-4">
+        <div class="row">
+            <div class="col">
+                <input class="form-control" name="name" placeholder="Expense Name" required>
+            </div>
+            <div class="col">
+                <input class="form-control" type="number" name="amount" placeholder="Amount" required>
+            </div>
+            <div class="col">
+                <input class="form-control" name="category" placeholder="Category" required>
+            </div>
+            <div class="col">
+                <button class="btn btn-success w-100">Add</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <canvas id="categoryChart"></canvas>
+        </div>
+        <div class="col-md-6">
+            <canvas id="monthlyChart"></canvas>
+        </div>
+    </div>
+
+    <a href="/export/excel" class="btn btn-outline-primary">Export Excel</a>
+    <a href="/export/pdf" class="btn btn-outline-danger">Export PDF</a>
+
+    <table class="table table-striped mt-4">
+        <thead class="table-dark">
+            <tr>
+                <th>Name</th><th>Amount</th><th>Category</th><th>Date</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for e in expenses %}
+            <tr>
+                <td>{{ e.name }}</td>
+                <td>₹{{ e.amount }}</td>
+                <td>{{ e.category }}</td>
+                <td>{{ e.date }}</td>
+                <td><a href="/delete/{{ e.id }}" class="btn btn-danger btn-sm">Delete</a></td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+
+<script>
+    let categoryLabels = {{ categories|tojson }};
+    let categoryValues = {{ category_sums|tojson }};
+    let monthLabels = {{ months|tojson }};
+    let monthValues = {{ month_totals|tojson }};
+</script>
+
+<script src="/static/js/charts.js"></script>
+
+{% endblock %}
